@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Math Sprint",
+  "description": "Solve as many addition, subtraction, multiplication and division problems as you can in 60 seconds. Free mental math game in your browser.",
+  "about": "Math Sprint is a fast mental arithmetic challenge that turns practice into a race against the clock. You have sixty seconds to answer as many problems as possible. Type the answer on the big on-screen keypad or your keyboard: as soon as you have entered the right number of digits it is checked automatically, so there is no button to press and no time wasted.\n\nThe game adapts to you. Every streak of correct answers makes the numbers a little bigger, and a combo multiplier rewards you for staying accurate; a mistake resets the combo and eases the difficulty. Choose addition and subtraction, multiplication tables, or a mixed mode that adds division.\n\nAt the end you see your score, your accuracy and the last problems you missed, so you know what to practise. It is great for kids learning their tables and for adults keeping their minds sharp.",
+  "howToPlay": "Read the problem and type the answer with the keypad or your keyboard. Correct answers score points, and the score grows with the difficulty level and your combo. A wrong answer moves straight to the next problem and resets the combo. You can skip a hard problem. Score as much as you can in 60 seconds.",
+  "controls": [
+    {
+      "input": "0 – 9 / Keypad",
+      "action": "Type the answer"
+    },
+    {
+      "input": "Backspace",
+      "action": "Delete a digit"
+    },
+    {
+      "input": "S / Skip",
+      "action": "Skip the problem"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "tips": [
+    "Accuracy matters more than speed: a mistake resets your combo.",
+    "Skip a problem rather than guessing if you are unsure.",
+    "For multiplication, learn the tables from 6 to 9 well: they come up the most.",
+    "Break big sums into tens and units, for example 47 + 38 = 47 + 30 + 8."
+  ],
+  "faq": [
+    {
+      "question": "Is Math Sprint free to play?",
+      "answer": "Yes. Math Sprint is free and runs in your browser, with no download or sign-up."
+    },
+    {
+      "question": "Can I play Math Sprint on a phone or tablet?",
+      "answer": "Yes. The large on-screen keypad is designed for touch and works in portrait and landscape."
+    },
+    {
+      "question": "Is it suitable for children?",
+      "answer": "Yes. The problems start easy and only get harder while the player keeps answering correctly, which makes it good practice for school arithmetic and times tables."
+    }
+  ],
+  "category": "Educational",
+  "tags": [
+    "math",
+    "arithmetic",
+    "times tables",
+    "brain training",
+    "educational"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.png",
+  "screenshots": [
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
+  ],
+  "added": "2026-11-26",
+  "draft": false
+}
