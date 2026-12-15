@@ -1,34 +1,161 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14122b">
   <title>Math Sprint</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <style>:root { --bg: #14122b; --accent: #7c5cff; }</style>
 </head>
 <body>
-  <main id="game-container">
-    <canvas id="game" aria-label="Math Sprint game area"></canvas>
+  <!-- Original PewPlay marks: you are the coral round runner with a star
+       antenna, the rival is the teal square runner with a striped cap. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-you" viewBox="0 0 100 100">
+        <path d="M50 6v14" stroke="#f2c14e" stroke-width="5" stroke-linecap="round"/>
+        <path d="M50 0l3.2 6.5L60 7.5l-5 4.7 1.3 6.8L50 15.7 43.7 19 45 12.2 40 7.5l6.8-1z" fill="#f2c14e"/>
+        <circle cx="50" cy="42" r="24" fill="#ef5b3a"/>
+        <circle cx="50" cy="42" r="24" fill="none" stroke="#ffb59f" stroke-width="4" stroke-dasharray="7 9"/>
+        <circle cx="58" cy="38" r="4.5" fill="#161622"/>
+        <path d="M34 58q16 10 32 0" fill="none" stroke="#161622" stroke-width="4" stroke-linecap="round"/>
+        <path d="M42 68l-12 20M58 68l14 16" stroke="#ef5b3a" stroke-width="9" stroke-linecap="round"/>
+        <path d="M30 88h-8M72 84h9" stroke="#f2c14e" stroke-width="7" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-rival" viewBox="0 0 100 100">
+        <path d="M28 20h44l-6-12H34z" fill="#2ea8a0"/>
+        <path d="M34 8h8v12h-8zM50 8h8v12h-8z" fill="#9fe3dc"/>
+        <rect x="26" y="20" width="48" height="46" rx="10" fill="#2ea8a0"/>
+        <rect x="26" y="20" width="48" height="46" rx="10" fill="none" stroke="#9fe3dc" stroke-width="4"/>
+        <circle cx="60" cy="38" r="4.5" fill="#161622"/>
+        <path d="M40 54h22" stroke="#161622" stroke-width="4" stroke-linecap="round"/>
+        <path d="M40 68l-12 20M60 68l14 16" stroke="#2ea8a0" stroke-width="9" stroke-linecap="round"/>
+        <path d="M28 88h-8M74 84h9" stroke="#a78bfa" stroke-width="7" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-track" viewBox="0 0 100 100">
+        <rect x="4" y="4" width="92" height="92" rx="14" fill="#241b4d"/>
+        <text x="30" y="34" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" font-weight="900" fill="#f2f2f7">7×8</text>
+        <rect x="16" y="44" width="34" height="18" rx="6" fill="rgba(255,255,255,.14)" stroke="#7c5cff" stroke-width="2.5"/>
+        <text x="33" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="900" fill="#f2c14e">56</text>
+        <use href="#i-you" x="52" y="40" width="40" height="40"/>
+        <path d="M14 86h72" stroke="#a78bfa" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 7"/>
+      </symbol>
+    </defs>
+  </svg>
 
-    <div class="topbar">
-      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
-      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+  <main id="app">
+    <div id="hud" class="hidden">
+      <span id="hud-mode" class="chip"></span>
+      <span id="hud-time" class="chip turn">60s</span>
+      <span id="hud-score" class="chip"></span>
+      <span id="ping" class="chip hidden"></span>
     </div>
 
-    <!-- Menu / pausa / fine partita -->
-    <div id="overlay" class="overlay">
-      <div class="overlay-content">
-        <h1 id="overlay-title"></h1>
-        <p id="overlay-text"></p>
-        <div id="overlay-choices"></div>
-        <div id="overlay-buttons"></div>
+    <section id="stage" class="hidden" aria-label="Math Sprint">
+      <div id="timebar" aria-hidden="true"><div id="timefill"></div></div>
+      <div id="track" class="hidden" aria-hidden="true">
+        <div class="lane">
+          <span class="lane-name" id="name-you">● You</span>
+          <span class="lane-score" id="score-you">0</span>
+          <div class="lane-line"></div>
+          <div id="runner-you" class="runner"><svg viewBox="0 0 100 100"><use href="#i-you"/></svg></div>
+        </div>
+        <div class="lane">
+          <span class="lane-name" id="name-rival">■ Rival</span>
+          <span class="lane-score" id="score-rival">0</span>
+          <div class="lane-line"></div>
+          <div id="runner-rival" class="runner"><svg viewBox="0 0 100 100"><use href="#i-rival"/></svg></div>
+        </div>
+        <div id="countdown" class="hidden"></div>
+      </div>
+      <p id="result" aria-live="polite"></p>
+      <div id="boards"></div>
+      <p id="hint">Type the answer — it is checked automatically. A mistake resets your combo.</p>
+    </section>
+
+    <div class="topbar">
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-track"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Math Sprint</h1>
+            <p class="pp-start-lead">Sixty seconds of mental maths — streaks raise the combo, races share the same questions.</p>
+          </div>
+        </header>
+        <div class="len-row">
+          <span class="len-label" id="ops-label">Operations</span>
+          <div class="pp-seg" role="group" aria-labelledby="ops-label">
+            <button class="seg-btn ops" type="button" data-ops="0">+ −</button>
+            <button class="seg-btn ops" type="button" data-ops="1">× tables</button>
+            <button class="seg-btn ops" type="button" data-ops="2">Mixed ÷</button>
+          </div>
+        </div>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><text x="52" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-size="26" font-weight="900" fill="#f2f2f7">45+27</text><rect x="28" y="52" width="48" height="20" rx="7" fill="rgba(255,255,255,.14)" stroke="#7c5cff" stroke-width="2.5"/><text x="52" y="67" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="900" fill="#f2c14e">72</text><use href="#i-you" x="104" y="30" width="42" height="42"/></svg>
+            <h2 class="pp-mode-title">Solo sprint</h2>
+            <p class="pp-mode-text">The classic 60 seconds; difficulty adapts to your streak.</p>
+            <button id="btn-solo" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><path d="M8 34h144M8 66h144" stroke="#a78bfa" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><use href="#i-you" x="86" y="4" width="34" height="34"/><use href="#i-rival" x="30" y="38" width="34" height="34"/><rect x="8" y="8" width="34" height="16" rx="8" fill="#161622"/><text x="25" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
+            <h2 class="pp-mode-title">vs Computer</h2>
+            <p class="pp-mode-text">Same questions as the bot. Most points wins.</p>
+            <div class="pp-seg" role="group" aria-label="Computer level">
+              <button class="seg-btn lvl" type="button" data-level="0">Easy</button>
+              <button class="seg-btn lvl" type="button" data-level="1">Normal</button>
+              <button class="seg-btn lvl" type="button" data-level="2">Hard</button>
+            </div>
+            <button id="btn-cpu" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><path d="M80 6v78" stroke="#a78bfa" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><use href="#i-you" x="14" y="26" width="40" height="40"/><use href="#i-rival" x="106" y="26" width="40" height="40"/><circle cx="24" cy="80" r="8" fill="#161622"/><text x="24" y="83.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">1</text><rect x="128" y="72" width="16" height="16" rx="4" fill="#161622"/><text x="136" y="83.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">2</text></svg>
+            <h2 class="pp-mode-title">2 players</h2>
+            <p class="pp-mode-text">Split screen, same questions, a keypad each.</p>
+            <button id="btn-duo" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><path d="M8 40h144M8 70h144" stroke="#a78bfa" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><use href="#i-you" x="24" y="12" width="32" height="32"/><use href="#i-rival" x="100" y="42" width="32" height="32"/><path d="M64 6a22 22 0 0 1 32 0M70 12a13 13 0 0 1 20 0" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/></svg>
+            <h2 class="pp-mode-title">Online</h2>
+            <p class="pp-mode-text">Race a friend live: code or quick match.</p>
+            <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-track"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Math Sprint</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Main menu</button>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
-  <script src="kit.js"></script>
+  <script src="multiplayer/firebase-config.js"></script>
+  <script src="multiplayer/pewplay-mp.js"></script>
+  <script src="multiplayer/pewplay-lobby.js"></script>
+  <script src="multiplayer/pewplay-net.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
