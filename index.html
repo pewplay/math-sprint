@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#14122b">
+  <meta name="theme-color" content="#fdeed3">
   <title>Math Sprint</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="ui/pewplay-estetica.css">
 </head>
 <body>
   <!-- Original PewPlay marks: you are the coral round runner with a star
@@ -20,7 +19,7 @@
         <path d="M50 0l3.2 6.5L60 7.5l-5 4.7 1.3 6.8L50 15.7 43.7 19 45 12.2 40 7.5l6.8-1z" fill="#f2c14e"/>
         <circle cx="50" cy="42" r="24" fill="#ef5b3a"/>
         <circle cx="50" cy="42" r="24" fill="none" stroke="#ffb59f" stroke-width="4" stroke-dasharray="7 9"/>
-        <circle cx="58" cy="38" r="4.5" fill="#161622"/>
+        <circle cx="58" cy="38" r="4.5" fill="#3d2c22"/>
         <path d="M34 58q16 10 32 0" fill="none" stroke="#161622" stroke-width="4" stroke-linecap="round"/>
         <path d="M42 68l-12 20M58 68l14 16" stroke="#ef5b3a" stroke-width="9" stroke-linecap="round"/>
         <path d="M30 88h-8M72 84h9" stroke="#f2c14e" stroke-width="7" stroke-linecap="round"/>
@@ -30,29 +29,40 @@
         <path d="M34 8h8v12h-8zM50 8h8v12h-8z" fill="#9fe3dc"/>
         <rect x="26" y="20" width="48" height="46" rx="10" fill="#2ea8a0"/>
         <rect x="26" y="20" width="48" height="46" rx="10" fill="none" stroke="#9fe3dc" stroke-width="4"/>
-        <circle cx="60" cy="38" r="4.5" fill="#161622"/>
+        <circle cx="60" cy="38" r="4.5" fill="#3d2c22"/>
         <path d="M40 54h22" stroke="#161622" stroke-width="4" stroke-linecap="round"/>
         <path d="M40 68l-12 20M60 68l14 16" stroke="#2ea8a0" stroke-width="9" stroke-linecap="round"/>
-        <path d="M28 88h-8M74 84h9" stroke="#a78bfa" stroke-width="7" stroke-linecap="round"/>
+        <path d="M28 88h-8M74 84h9" stroke="#f2b632" stroke-width="7" stroke-linecap="round"/>
       </symbol>
       <symbol id="i-track" viewBox="0 0 100 100">
-        <rect x="4" y="4" width="92" height="92" rx="14" fill="#241b4d"/>
-        <text x="30" y="34" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" font-weight="900" fill="#f2f2f7">7×8</text>
-        <rect x="16" y="44" width="34" height="18" rx="6" fill="rgba(255,255,255,.14)" stroke="#7c5cff" stroke-width="2.5"/>
-        <text x="33" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="900" fill="#f2c14e">56</text>
-        <use href="#i-you" x="52" y="40" width="40" height="40"/>
-        <path d="M14 86h72" stroke="#a78bfa" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 7"/>
+        <rect x="4" y="4" width="92" height="92" rx="14" fill="#fdeed3"/>
+        <path d="M4 72h92v10a14 14 0 0 1-14 14H18A14 14 0 0 1 4 82z" fill="#c65a3a"/>
+        <path d="M10 84h80" stroke="#fff8ea" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="8 7"/>
+        <text x="30" y="34" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" font-weight="900" fill="#3d2c22">7×8</text>
+        <rect x="13" y="42" width="34" height="19" rx="6" fill="#fff8ea" stroke="#ef5b3a" stroke-width="2.5"/>
+        <text x="30" y="56" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="900" fill="#c7431f">56</text>
+        <use href="#i-you" x="52" y="34" width="42" height="42"/>
       </symbol>
     </defs>
   </svg>
 
   <main id="app">
+    <!-- Athletics-track identity: morning sky, terracotta track, coral
+         runner vs teal rival. Mode panel top-left, big clock + score
+         top-centre, red fullscreen + pause/sound top-right (also in the
+         menu), mini ping bottom-left online only. Zero bars. -->
     <div id="hud" class="hidden">
-      <span id="hud-mode" class="chip"></span>
-      <span id="hud-time" class="chip turn">60s</span>
-      <span id="hud-score" class="chip"></span>
-      <span id="ping" class="chip hidden"></span>
+      <div id="hud-mode-panel">
+        <div class="mode-name" id="hud-mode"></div>
+        <div class="mode-sub" id="hud-sub">60 seconds</div>
+      </div>
+      <div id="scoreboard" aria-live="off">
+        <div class="sb-bar" aria-hidden="true"><i></i><i></i></div>
+        <div class="sb-time" id="hud-time">60s</div>
+        <div class="sb-score" id="hud-score"></div>
+      </div>
     </div>
+    <div id="ping" class="hidden"><span class="dot">●</span> <span id="ping-ms">– ms</span></div>
 
     <section id="stage" class="hidden" aria-label="Math Sprint">
       <div id="timebar" aria-hidden="true"><div id="timefill"></div></div>
@@ -77,6 +87,9 @@
     </section>
 
     <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
@@ -91,7 +104,7 @@
           <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-track"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Math Sprint</h1>
-            <p class="pp-start-lead">Sixty seconds of mental maths — streaks raise the combo, races share the same questions.</p>
+            <p class="pp-start-lead">Sixty seconds of mental maths on the track — type on the big keypad, streaks raise the combo, races share the same questions. The red button top-right is fullscreen.</p>
           </div>
         </header>
         <div class="len-row">
@@ -104,13 +117,13 @@
         </div>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><text x="52" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-size="26" font-weight="900" fill="#f2f2f7">45+27</text><rect x="28" y="52" width="48" height="20" rx="7" fill="rgba(255,255,255,.14)" stroke="#7c5cff" stroke-width="2.5"/><text x="52" y="67" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="900" fill="#f2c14e">72</text><use href="#i-you" x="104" y="30" width="42" height="42"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fdeed3"/><rect y="66" width="160" height="24" fill="#c65a3a"/><text x="52" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-size="26" font-weight="900" fill="#3d2c22">45+27</text><rect x="28" y="52" width="48" height="20" rx="7" fill="#fff8ea" stroke="#ef5b3a" stroke-width="2.5"/><text x="52" y="67" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="900" fill="#c7431f">72</text><use href="#i-you" x="104" y="30" width="42" height="42"/></svg>
             <h2 class="pp-mode-title">Solo sprint</h2>
             <p class="pp-mode-text">The classic 60 seconds; difficulty adapts to your streak.</p>
             <button id="btn-solo" class="pp-btn primary" type="button">Play</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><path d="M8 34h144M8 66h144" stroke="#a78bfa" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><use href="#i-you" x="86" y="4" width="34" height="34"/><use href="#i-rival" x="30" y="38" width="34" height="34"/><rect x="8" y="8" width="34" height="16" rx="8" fill="#161622"/><text x="25" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fdeed3"/><rect y="66" width="160" height="24" fill="#c65a3a"/><path d="M8 34h144M8 66h144" stroke="#fff8ea" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><use href="#i-you" x="86" y="4" width="34" height="34"/><use href="#i-rival" x="30" y="38" width="34" height="34"/><rect x="8" y="8" width="34" height="16" rx="8" fill="#3d2c22"/><text x="25" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
             <h2 class="pp-mode-title">vs Computer</h2>
             <p class="pp-mode-text">Same questions as the bot. Most points wins.</p>
             <div class="pp-seg" role="group" aria-label="Computer level">
@@ -121,15 +134,15 @@
             <button id="btn-cpu" class="pp-btn primary" type="button">Play</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><path d="M80 6v78" stroke="#a78bfa" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><use href="#i-you" x="14" y="26" width="40" height="40"/><use href="#i-rival" x="106" y="26" width="40" height="40"/><circle cx="24" cy="80" r="8" fill="#161622"/><text x="24" y="83.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">1</text><rect x="128" y="72" width="16" height="16" rx="4" fill="#161622"/><text x="136" y="83.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">2</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fdeed3"/><rect y="66" width="160" height="24" fill="#c65a3a"/><path d="M80 6v78" stroke="#fff8ea" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><use href="#i-you" x="14" y="26" width="40" height="40"/><use href="#i-rival" x="106" y="26" width="40" height="40"/><circle cx="24" cy="80" r="8" fill="#3d2c22"/><text x="24" y="83.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">1</text><rect x="128" y="72" width="16" height="16" rx="4" fill="#3d2c22"/><text x="136" y="83.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">2</text></svg>
             <h2 class="pp-mode-title">2 players</h2>
             <p class="pp-mode-text">Split screen, same questions, a keypad each.</p>
             <button id="btn-duo" class="pp-btn primary" type="button">Play</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><path d="M8 40h144M8 70h144" stroke="#a78bfa" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><use href="#i-you" x="24" y="12" width="32" height="32"/><use href="#i-rival" x="100" y="42" width="32" height="32"/><path d="M64 6a22 22 0 0 1 32 0M70 12a13 13 0 0 1 20 0" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fdeed3"/><rect y="66" width="160" height="24" fill="#c65a3a"/><path d="M8 40h144M8 70h144" stroke="#fff8ea" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/><use href="#i-you" x="24" y="12" width="32" height="32"/><use href="#i-rival" x="100" y="42" width="32" height="32"/><path d="M64 6a22 22 0 0 1 32 0M70 12a13 13 0 0 1 20 0" fill="none" stroke="#fff8ea" stroke-width="3" stroke-linecap="round"/></svg>
             <h2 class="pp-mode-title">Online</h2>
-            <p class="pp-mode-text">Race a friend live: code or quick match.</p>
+            <p class="pp-mode-text">Race a friend live: code or quick match. Ping sits bottom-left.</p>
             <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
           </article>
         </div>
@@ -158,6 +171,5 @@
   <script src="multiplayer/pewplay-lobby.js"></script>
   <script src="multiplayer/pewplay-net.js"></script>
   <script src="game.js"></script>
-  <script src="ui/pewplay-estetica.js"></script>
 </body>
 </html>
