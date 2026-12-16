@@ -39,7 +39,8 @@
   /* ---------- dom ---------- */
   function $(id) { return document.getElementById(id); }
   var hud = $('hud'), stage = $('stage'), startScr = $('start'), overlay = $('overlay');
-  var hudMode = $('hud-mode'), hudTime = $('hud-time'), hudScore = $('hud-score'), pingEl = $('ping');
+  var hudMode = $('hud-mode'), hudSub = $('hud-sub'), hudTime = $('hud-time'), hudScore = $('hud-score');
+  var pingEl = $('ping'), pingMs = $('ping-ms'), btnFs = $('btn-fullscreen');
   var track = $('track'), boardsEl = $('boards'), resultEl = $('result'), hintEl = $('hint');
   var timefill = $('timefill'), countdownEl = $('countdown');
   var runnerYou = $('runner-you'), runnerRival = $('runner-rival');
@@ -199,6 +200,7 @@
     stage.classList.remove('hidden');
     hud.classList.remove('hidden');
     hudMode.textContent = modeLabel;
+    hudSub.textContent = race ? 'Same questions · 60 seconds' : '60 seconds · combo streaks';
     track.classList.toggle('hidden', !race);
     if (race) { nameYou.textContent = youLabel; nameRival.textContent = rivalLabel; }
     pingEl.classList.toggle('hidden', !(R && R.mode === 'online'));
@@ -209,6 +211,7 @@
     R = null;
     stage.classList.add('hidden');
     hud.classList.add('hidden');
+    pingEl.classList.add('hidden');
     overlay.classList.add('hidden');
     startScr.classList.remove('hidden');
     updateRecord();
@@ -293,7 +296,7 @@
   function startSolo() {
     newRun('solo', ops, 0);
     showStage('Solo · ' + OPS_NAMES[ops], false);
-    hintEl.textContent = 'Type the answer — it is checked automatically. S skips, Esc pauses.';
+    hintEl.textContent = 'Type the answer — it is checked automatically. S skips, Esc pauses, red button is fullscreen.';
     beginRun();
   }
   function startCpu() {
@@ -362,6 +365,7 @@
     updateHud();
   }
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && fsElement()) return; /* Esc leaves fullscreen, no pause */
     if (e.key === 'Escape' || e.code === 'KeyP') {
       if (R && (R.phase === 'run' || R.phase === 'count')) { togglePause(); e.preventDefault(); }
       return;
@@ -437,6 +441,14 @@
     hudTime.classList.toggle('low', left < 10000 && R.phase === 'run');
     timefill.style.width = (left / ROUND_MS * 100) + '%';
     timefill.classList.toggle('low', left < 10000);
+    /* mini ping bottom-left, online only, short text */
+    var showPing = R.mode === 'online' && net && net.stats;
+    pingEl.classList.toggle('hidden', !showPing);
+    if (showPing) {
+      var ms = net.stats().rtt;
+      pingMs.textContent = ms + ' ms';
+      pingEl.className = ms <= 100 ? '' : ms <= 200 ? 'warn' : 'bad';
+    }
     var p = R.players[0];
     hudScore.textContent = R.mode === 'duo'
       ? '● ' + R.players[0].score + ' · ■ ' + R.players[1].score
@@ -550,7 +562,6 @@
     hintEl.textContent = 'Same questions as your rival. Most points in 60 seconds wins!';
     net = window.PewPlayNet.create(room, {
       rate: 20, rateRelay: 10,
-      pingEl: pingEl,
       getState: function () {
         var p = R ? R.players[0] : null;
         return p ? { s: p.score, r: p.right, v: Math.round(myVelocity() * 100) / 100 }
@@ -777,6 +788,32 @@
       onReady: startOnline, onCancel: openMenu
     });
   });
+  /* fullscreen: red button inside the game, menu included.
+     iPhone Safari has no element fullscreen: the button stays hidden.
+     If the request is refused (iframe without allowfullscreen) it hides. */
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function () {
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+      btnFs.blur();
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
+
   var soundBtn = $('btn-sound');
   function syncSound() {
     soundBtn.setAttribute('aria-pressed', String(!muted));
